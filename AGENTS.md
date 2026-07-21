@@ -49,6 +49,9 @@ npm run preview
 
 # Lint
 npm run lint
+
+# Build and upload to the configured FTPS host
+npm run deploy
 ```
 
 ---
@@ -61,14 +64,16 @@ Every file in the project, its role, and whether you should modify it.
 
 | File | Role | Modifiable? |
 |------|------|-------------|
-| `index.html` | HTML entry point — `<div id="root">` + Vite module script tag | Rarely (only to change title/favicon) |
+| `index.html` | HTML entry point — mount target, favicon, and viewport metadata | Rarely |
 | `package.json` | Dependencies & scripts | Yes (add deps) |
 | `package-lock.json` | Lockfile — auto-generated | Never directly |
-| `vite.config.js` | Vite config — loads React plugin | Yes (Vite plugins only) |
+| `vite.config.js` | Vite config — React plugin and `/recipes/` deployment base | Yes |
 | `tailwind.config.cjs` | Custom theme tokens (colors, fonts, radii, shadows, animations) | Yes (add design tokens) |
 | `postcss.config.cjs` | PostCSS pipeline (tailwind → autoprefixer) | Rarely |
 | `.oxlintrc.json` | Linter rules (react hooks, export conventions) | Yes (adjust lint rules) |
 | `.gitignore` | Git exclusion rules | Yes |
+| `LICENSE` | MIT license | Only for licensing/ownership changes |
+| `scripts/deploy.mjs` | Builds and uploads `dist/` over FTPS | Deployment configuration only |
 
 ### `public/` — Static Assets Served As-Is
 
@@ -81,9 +86,16 @@ Every file in the project, its role, and whether you should modify it.
 
 | File | Role | Key Detail |
 |------|------|------------|
-| `src/main.jsx` | React entry — mounts `<App />` into `#root`, loads fonts & CSS | Do NOT remove font imports — they define the design system |
-| `src/App.jsx` | Router setup — 4 routes (`/`, `/pizza`, `/crepe`, `/bechamel`) | Add new recipe routes here |
-| `src/index.css` | Tailwind directives + `@layer base` body styles + custom focus ring + reduced-motion + `.tabular-nums` utility | Only modify base layer, not Tailwind directives |
+| `src/main.jsx` | Mounts `<App />`, loads fonts/CSS, and applies standalone-only zoom restrictions | Do NOT remove font imports |
+| `src/App.jsx` | `/recipes` router basename and 4 routes (`/`, `/pizza`, `/crepe`, `/bechamel`) | Add new recipe routes here |
+| `src/index.css` | Tailwind layers, RTL fonts, focus/reduced-motion rules, and responsive landscape styles | Do not remove Tailwind directives |
+
+### `src/i18n/` — Localization
+
+| File | Role |
+|------|------|
+| `src/i18n/I18nContext.jsx` | Detects and persists English/Persian; updates document language and direction |
+| `src/i18n/translations.js` | All translated interface strings for every recipe |
 
 ### `src/data/` — Static Catalog
 
@@ -112,10 +124,11 @@ Every file in the project, its role, and whether you should modify it.
 #### Common (Shared)
 | File | Role | Used By |
 |------|------|---------|
-| `src/components/common/BackButton.jsx` | Back navigation button with ArrowLeft icon | PizzaScreen, CrepeScreen |
-| `src/components/common/BlobCard.jsx` | Blob-shaped card wrapper with `shadow-soft` | RecipeResultCard, CrepeResultCard |
+| `src/components/common/BackButton.jsx` | Back navigation button with ArrowLeft icon | All recipe screens |
+| `src/components/common/BlobCard.jsx` | Responsive blob-shaped card wrapper with `shadow-soft` | All result cards |
 | `src/components/common/Button.jsx` | Primary/secondary button variants | Available, not currently used |
-| `src/components/common/ImagePlaceholder.jsx` | Shows `<img>` if `src` provided, else Wheat icon placeholder | FoodCard, PizzaScreen, CrepeScreen |
+| `src/components/common/ImagePlaceholder.jsx` | Shows `<img>` if provided, else Wheat icon placeholder | Catalog and recipe screens |
+| `src/components/common/LanguageToggle.jsx` | Direction-neutral EN/FA switch with sliding highlight | App |
 
 #### FoodList (Landing Page)
 | File | Role |
@@ -144,6 +157,13 @@ Every file in the project, its role, and whether you should modify it.
 | `src/components/Crepe/SweetToggle.jsx` | Segmented toggle: Savory / Sweet |
 | `src/components/Crepe/CrepeResultCard.jsx` | Result display — ingredients with Lucide icons + yield (crepes, batter/ml) + consistency tip. Animates on change |
 
+#### Béchamel (Sauce Calculator)
+| File | Role |
+|------|------|
+| `src/components/Bechamel/BechamelScreen.jsx` | Parent screen — owns desired sauce amount state |
+| `src/components/Bechamel/SauceAmountInput.jsx` | Desired finished sauce amount input in milliliters |
+| `src/components/Bechamel/BechamelResultCard.jsx` | Scaled ingredients and sauce yield display |
+
 ### `references/` — Learning Aids (NOT Imported)
 
 | File | Role |
@@ -168,10 +188,10 @@ These exist purely for human study. They are **never imported** by the applicati
 User Input (components)
     │
     ▼
-Screen State (useState in PizzaScreen / CrepeScreen)
+Screen State (useState in the feature screen)
     │
     ▼
-Calculation Hook (usePizzaCalculator / useCrepeCalculator)
+Calculation Hook (feature-specific, memoized with useMemo)
     │  ── useMemo: only recalculates when inputs change
     ▼
 Pure Formula Functions (src/formulas/*.js)
@@ -180,7 +200,7 @@ Pure Formula Functions (src/formulas/*.js)
 Result Object
     │
     ▼
-Result Card Component (RecipeResultCard / CrepeResultCard)
+Feature Result Card Component
     │  ── Renders the recipe, animates on change
     ▼
 User Sees Recipe
@@ -196,10 +216,10 @@ User Sees Recipe
 - All components use **default exports** (`export default function ComponentName`)
 - Props are destructured in the function signature
 - Every component file contains exactly ONE component
-- Components are organized by feature folder (Pizza/, Crepe/, FoodList/, common/)
+- Components are organized by feature folder (Pizza/, Crepe/, Bechamel/, FoodList/, common/)
 
 ### State Management
-- Each screen (`PizzaScreen`, `CrepeScreen`) is the **single owner of all state** for its feature
+- Each recipe screen is the **single owner of all state** for its feature
 - State is lifted to the screen level, never shared between screens
 - No global state, no context, no Redux
 - Input values are stored as **strings** (from `<input>` elements), parsed to numbers in hooks
@@ -215,6 +235,9 @@ User Sees Recipe
 - Focus visible: All interactive elements use `focus-visible:ring-2 focus-visible:ring-orange-500`
 - Numbers use `tabular-nums` for aligned digits
 - Transition durations are kept tight: 150ms for colors, 180ms for animations
+- Mobile layouts reserve space for the fixed language control and use smaller hero/card sizing
+- Short-landscape layouts reduce vertical space; safe-area insets protect notched devices
+- `LanguageToggle` keeps `dir="ltr"` so page-level RTL never reverses EN/FA positions
 
 ### Accessibility
 - Radio groups use `role="radiogroup"` with `role="radio"` + `aria-checked` on children
@@ -227,13 +250,6 @@ User Sees Recipe
 ### Validation
 - Input validation is a pure function: `validateInput(rawValue)` → returns `null` (valid) or error string
 - Validation lives in the screen component, passed as `error` prop to input components
-
-#### Béchamel (Sauce Calculator)
-| File | Role |
-|------|------|
-| `src/components/Bechamel/BechamelScreen.jsx` | Parent screen — owns desired amount state and orchestrates the calculator |
-| `src/components/Bechamel/SauceAmountInput.jsx` | Desired finished sauce amount input in milliliters |
-| `src/components/Bechamel/BechamelResultCard.jsx` | Scaled ingredients and sauce yield display |
 
 ---
 
@@ -262,13 +278,23 @@ Yield:  ~4.5 crepes per egg
 Batter: ~60ml per crepe
 ```
 
+### Béchamel Sauce Constants (per 1000ml desired sauce)
+```
+Milk:         1000ml
+Butter:       80g
+Flour:        80g
+Salt:         8g
+Black Pepper: 1g
+Nutmeg:       0.5g
+```
+
 These numbers represent real baking ratios. Changing them changes the recipe output. Only modify if you know the baking science behind the change.
 
 ---
 
 ## 8. How to Add a New Recipe (Step-by-Step)
 
-Follow the exact pattern established by Pizza and Crepe:
+Follow the exact pattern established by Pizza, Crepe, and Béchamel:
 
 1. **`src/data/foods.js`** — Add a new entry to the `foods` array:
    ```js
@@ -305,6 +331,8 @@ Follow the exact pattern established by Pizza and Crepe:
 - ❌ Don't skip accessibility attributes — `role`, `aria-*`, `tabIndex`, keyboard handlers are required
 - ❌ Don't remove `useMemo` from hooks — it prevents infinite re-render loops
 - ❌ Don't use class components — this project uses functional components exclusively
+- ❌ Don't remove the `/recipes/` Vite base or `/recipes` router basename unless the deployment location also changes
+- ❌ Don't disable zoom in normal browser mode — the restriction is intentionally standalone/PWA-only
 
 ---
 
@@ -319,6 +347,8 @@ Follow the exact pattern established by Pizza and Crepe:
 | Font not loading | Font import missing | Check `src/main.jsx` for `@fontsource/*` imports |
 | Lint error | React hooks rules violated | Hooks must be at top level, not in conditions/loops |
 | Build fails | Missing dependency | Run `npm install` |
+| Production page is blank | Hosting path differs from asset/router base | Align Vite `base`, Router `basename`, and upload directory |
+| Language toggle reverses in Persian | Toggle inherited page RTL | Keep `dir="ltr"` on `LanguageToggle` |
 
 ---
 
@@ -326,9 +356,14 @@ Follow the exact pattern established by Pizza and Crepe:
 
 - **Active Recipes:** Pizza Dough, Crepe Batter, Béchamel Sauce (3 total)
 - **Routes:** `/` (food list), `/pizza`, `/crepe`, `/bechamel` (4 total)
-- **Common Components:** BackButton, BlobCard, Button, ImagePlaceholder (4 total)
+- **Common Components:** BackButton, BlobCard, Button, ImagePlaceholder, LanguageToggle (5 total)
 - **Shared Hooks:** usePizzaCalculator, useCrepeCalculator, useBechamelCalculator (3 total)
 - **Formula Modules:** pizzaDough.js, crepeRecipe.js, bechamelSauce.js (3 total)
 - **Images:** Placeholder only — `food.image` is `null` for all entries (real photos pending)
 - **Testing:** No test framework configured yet
-- **Deployment:** `npm run build` → `dist/` folder, ready for static hosting
+- **Languages:** English and Persian with RTL support
+- **Responsive behavior:** Mobile-first, desktop two-column recipes, short-landscape optimization, and safe-area positioning
+- **PWA behavior:** Zoom disabled only in standalone mode
+- **Deployment:** `npm run deploy` builds and uploads over FTPS to `public_html/recipes`
+- **Production base:** `/recipes/`
+- **License:** MIT

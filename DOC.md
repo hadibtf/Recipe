@@ -1,401 +1,211 @@
-# DOC.md — Pizza Recipe App: File Relationships & Architecture
+# Recipe Calculator — Architecture and File Relationships
 
-This document maps how every file in this project connects to every other file.  
-Read this to understand the full dependency graph without tracing imports manually.
+This document describes the current application structure, routes, calculator flows, localization, responsive behavior, and deployment path.
 
----
+## Entry and Routing
 
-## 1. Entry Point Chain
-
-```
+```text
 index.html
-  └─ <div id="root">                          ← React mount target
-  └─ <script type="module" src="/src/main.jsx">
-       │
-       └─ src/main.jsx
-            ├─ imports @fontsource/fredoka/*   ← Font loading (500, 600 weights)
-            ├─ imports @fontsource/nunito-sans/* ← Font loading (400, 600, 700 weights)
-            ├─ imports ./index.css              ← Tailwind base + custom layers
-            ├─ imports ./App.jsx                ← Root component
-            └─ createRoot(document.getElementById('root')).render(<App />)
-                 │
-                 └─ src/App.jsx
-                      ├─ imports react-router-dom (BrowserRouter, Routes, Route)
-                      ├─ imports FoodListScreen from ./components/FoodList/FoodListScreen
-                      ├─ imports PizzaScreen    from ./components/Pizza/PizzaScreen
-                      ├─ imports CrepeScreen    from ./components/Crepe/CrepeScreen
-                      │
-                      └─ Renders:
-                           <BrowserRouter>
-                             <Routes>
-                               "/"       → <FoodListScreen />
-                               "/pizza"  → <PizzaScreen />
-                               "/crepe"  → <CrepeScreen />
-                             </Routes>
-                           </BrowserRouter>
+  └─ src/main.jsx
+      ├─ loads Fredoka, Nunito Sans, and Vazirmatn
+      ├─ loads src/index.css
+      ├─ detects standalone/PWA display mode
+      │   └─ disables zoom only while installed/standalone
+      └─ renders src/App.jsx
+          └─ I18nProvider
+              └─ BrowserRouter basename="/recipes"
+                  ├─ LanguageToggle
+                  └─ Routes
+                      ├─ /          → FoodListScreen
+                      ├─ /pizza     → PizzaScreen
+                      ├─ /crepe     → CrepeScreen
+                      └─ /bechamel  → BechamelScreen
 ```
 
----
+Vite uses `base: '/recipes/'`, so production JavaScript, CSS, fonts, and favicon URLs resolve beneath the deployed subdirectory.
 
-## 2. Route → Screen Mapping
+## Route Map
 
-| Route      | Screen Component                    | What It Does                          |
-|------------|-------------------------------------|---------------------------------------|
-| `/`        | `src/components/FoodList/FoodListScreen.jsx` | Landing page — grid of recipe cards   |
-| `/pizza`   | `src/components/Pizza/PizzaScreen.jsx`       | Pizza dough calculator                |
-| `/crepe`   | `src/components/Crepe/CrepeScreen.jsx`       | Crepe batter calculator               |
+| Browser URL | React route | Component | Purpose |
+|---|---|---|---|
+| `/recipes/` | `/` | `FoodListScreen.jsx` | Recipe catalog |
+| `/recipes/pizza` | `/pizza` | `PizzaScreen.jsx` | Pizza dough calculator |
+| `/recipes/crepe` | `/crepe` | `CrepeScreen.jsx` | Crepe batter calculator |
+| `/recipes/bechamel` | `/bechamel` | `BechamelScreen.jsx` | Béchamel sauce calculator |
 
----
+## Shared Calculator Pattern
 
-## 3. Pizza Dough Feature — Full Data Flow
-
-```
-                      ┌─────────────────────────────────────┐
-                      │         src/App.jsx                  │
-                      │   Route "/pizza" → <PizzaScreen />   │
-                      └──────────────┬──────────────────────┘
-                                     │
-                                     ▼
-                      src/components/Pizza/PizzaScreen.jsx
-                      ┌──────────────────────────────────────┐
-                      │ STATE:                                │
-                      │   mode:      'round'|'rectangle'|'doughWeight'
-                      │   diameter:  string                   │
-                      │   length:    string                   │
-                      │   width:     string                   │
-                      │   doughWeight:string                  │
-                      │   yeastPct:  number (default 1.6)     │
-                      │                                       │
-                      │ IMPORTS & USES:                       │
-                      │   ├─ BackButton (common)              │
-                      │   ├─ ImagePlaceholder (common)        │
-                      │   ├─ ShapeModeSelector                │
-                      │   ├─ RoundInputForm                   │
-                      │   ├─ RectangleInputForm               │
-                      │   ├─ DoughWeightInputForm             │
-                      │   ├─ YeastSlider                      │
-                      │   ├─ RecipeResultCard                 │
-                      │   └─ usePizzaCalculator hook ─────────┼──────┐
-                      └──────────────────────────────────────┘      │
-                                                                    │
-    PizzaScreen Child Components (all in src/components/Pizza/):    │
-    ┌─────────────────────────────────────────────────────────┐     │
-    │ ShapeModeSelector.jsx                                   │     │
-    │   Props: mode, onChange                                 │     │
-    │   Renders 3 radio buttons: Round | Rectangle | Flour    │     │
-    │                                                         │     │
-    │ RoundInputForm.jsx                                      │     │
-    │   Props: diameter, onChange, error                      │     │
-    │   Single number input for diameter (cm)                 │     │
-    │                                                         │     │
-    │ RectangleInputForm.jsx                                  │     │
-    │   Props: length, width, onChangeLength, onChangeWidth,  │     │
-    │          error                                          │     │
-    │   Two number inputs: length + width (cm)                │     │
-    │                                                         │     │
-    │ DoughWeightInputForm.jsx                                │     │
-    │   Props: doughWeight, onChange, error                   │     │
-    │   Single number input for desired dough weight (g)      │     │
-    │                                                         │     │
-    │ YeastSlider.jsx                                         │     │
-    │   Props: yeastPct, onChange                             │     │
-    │   Range slider 0.5%–3%, with caption text               │     │
-    │                                                         │     │
-    │ RecipeResultCard.jsx                                    │     │
-    │   Props: recipe (object from hook)                      │     │
-    │   Renders ingredient rows + total, animated on change   │     │
-    │   Uses: BlobCard (common)                               │     │
-    └─────────────────────────────────────────────────────────┘     │
-                                                                    │
-                                                                    ▼
-                      src/hooks/usePizzaCalculator.js
-                      ┌──────────────────────────────────────┐
-                      │ Input: { mode, diameter, length,      │
-                      │          width, doughWeight, yeastPct }│
-                      │                                       │
-                      │ Logic:                                │
-                      │   mode='round':     flourFromDough(   │
-                      │                      doughFromRoundPizza(diameter))│
-                      │   mode='rectangle': flourFromDough(   │
-                      │                      doughFromRectanglePizza(l,w))│
-                      │   mode='doughWeight': recipe from the │
-                      │                      desired total     │
-                      │   Then: recipeFromFlour(flour, yeast%)│
-                      │                                       │
-                      │ Uses useMemo for memoization          │
-                      │                                       │
-                      │ Imports from:                         │
-                      │   ../formulas/pizzaDough.js ──────────┼──────┐
-                      └──────────────────────────────────────┘      │
-                                                                    │
-                                                                    ▼
-                      src/formulas/pizzaDough.js
-                      ┌──────────────────────────────────────┐
-                      │ CONSTANTS:                            │
-                      │   DOUGH_G_PER_CM2 = 0.554             │
-                      │   FLOUR_RATIO      = 0.607            │
-                      │   BAKERS = {                          │
-                      │     water:    0.60   (60%)            │
-                      │     salt:     0.016  (1.6%)           │
-                      │     oliveOil: 0.016  (1.6%)           │
-                      │     yeast:    0.016  (1.6% default)   │
-                      │   }                                   │
-                      │                                       │
-                      │ INTERNAL (pure math):                  │
-                      │   circleArea(diameter)                │
-                      │   rectArea(length, width)             │
-                      │   areaToDough(area)                   │
-                      │   doughToFlour(dough)                 │
-                      │   flourToTotalDough(flour, yeast)     │
-                      │                                       │
-                      │ EXPORTED (rounded wrappers):           │
-                      │   doughFromArea(areaCm2)              │
-                      │   doughFromRoundPizza(diameterCm)     │
-                      │   doughFromRectanglePizza(l, w)       │
-                      │   flourFromDough(doughGrams)          │
-                      │   recipeFromFlour(flourGrams, yeast%) │
-                      └──────────────────────────────────────┘
-
-  DATA PATH (Round pizza example):
-    30 cm diameter
-    → circleArea(30) = π × 15² = 706.86 cm²
-    → areaToDough(706.86) = 706.86 × 0.554 = 391.6g dough
-    → doughToFlour(391.6) = 391.6 × 0.607 = 237.7g flour
-    → recipeFromFlour(237.7, 0.016):
-        flour: 238g, water: 143g, salt: 4g, oliveOil: 4g, yeast: 4g
-        totalDough: 393g
+```text
+User input
+  → useState in the feature screen
+  → validation in the feature screen
+  → useMemo in the calculation hook
+  → pure math in src/formulas/
+  → recipe result object
+  → accessible animated result card
 ```
 
----
+Screens own all feature state. Hooks parse UI strings and memoize calculations. Formula modules have no React dependencies or side effects.
 
-## 4. Crepe Batter Feature — Full Data Flow
+## Pizza Dough Flow
 
-```
-                      ┌─────────────────────────────────────┐
-                      │         src/App.jsx                  │
-                      │   Route "/crepe" → <CrepeScreen />   │
-                      └──────────────┬──────────────────────┘
-                                     │
-                                     ▼
-                      src/components/Crepe/CrepeScreen.jsx
-                      ┌──────────────────────────────────────┐
-                      │ STATE:                                │
-                      │   mode:          'eggs'|'crepes'      │
-                      │   eggCount:      string               │
-                      │   desiredCrepes: string               │
-                      │   sweet:         boolean              │
-                      │                                       │
-                      │ IMPORTS & USES:                       │
-                      │   ├─ BackButton (common)              │
-                      │   ├─ ImagePlaceholder (common)        │
-                      │   ├─ CrepeModeSelector                │
-                      │   ├─ EggInputForm                     │
-                      │   ├─ CrepeCountInputForm              │
-                      │   ├─ SweetToggle                      │
-                      │   ├─ CrepeResultCard                  │
-                      │   └─ useCrepeCalculator hook ─────────┼──────┐
-                      └──────────────────────────────────────┘      │
-                                                                    │
-    CrepeScreen Child Components (all in src/components/Crepe/):    │
-    ┌─────────────────────────────────────────────────────────┐     │
-    │ CrepeModeSelector.jsx                                   │     │
-    │   Props: mode, onChange                                 │     │
-    │   Segmented toggle: By Eggs | By Desired Crepes         │     │
-    │                                                         │     │
-    │ EggInputForm.jsx                                        │     │
-    │   Props: eggCount, onChange, error                      │     │
-    │   Number input for eggs, shows "1 egg ≈ 4–5 crepes"     │     │
-    │                                                         │     │
-    │ CrepeCountInputForm.jsx                                 │     │
-    │   Props: desiredCrepes, onChange, error                 │     │
-    │   Number input for desired crepe count                  │     │
-    │                                                         │     │
-    │ SweetToggle.jsx                                         │     │
-    │   Props: sweet, onChange                                │     │
-    │   Segmented toggle: Savory | Sweet                      │     │
-    │                                                         │     │
-    │ CrepeResultCard.jsx                                     │     │
-    │   Props: recipe (object from hook)                      │     │
-    │   Renders: ingredients (with Lucide icons), yield info, │     │
-    │   consistency tip, animated on change                   │     │
-    │   Uses: BlobCard (common)                               │     │
-    └─────────────────────────────────────────────────────────┘     │
-                                                                    │
-                                                                    ▼
-                      src/hooks/useCrepeCalculator.js
-                      ┌──────────────────────────────────────┐
-                      │ Input: { mode, eggCount,             │
-                      │          desiredCrepes, sweet }       │
-                      │                                       │
-                      │ Logic:                                │
-                      │   mode='eggs':   recipeForEggs(       │
-                      │                   eggs, {sweet})      │
-                      │   mode='crepes': recipeForCrepeCount( │
-                      │                   count, {sweet})     │
-                      │                                       │
-                      │ Uses useMemo for memoization          │
-                      │                                       │
-                      │ Imports from:                         │
-                      │   ../formulas/crepeRecipe.js ─────────┼──────┐
-                      └──────────────────────────────────────┘      │
-                                                                    │
-                                                                    ▼
-                      src/formulas/crepeRecipe.js
-                      ┌──────────────────────────────────────┐
-                      │ CONSTANTS (per 1 egg):                │
-                      │   BASE = {                            │
-                      │     egg:    1                         │
-                      │     flour:  60g                       │
-                      │     milk:   180ml                     │
-                      │     butter: 15g                       │
-                      │     salt:   0.5g                      │
-                      │     sugar:  5g    (optional)          │
-                      │     vanilla:0.5g  (optional)          │
-                      │   }                                   │
-                      │   CREPES_PER_BATCH = 4.5              │
-                      │   BATTER_PER_CREPE  = 60ml            │
-                      │                                       │
-                      │ INTERNAL:                             │
-                      │   scaleByEggs(eggCount)               │
-                      │   totalBatterVolume(eggs)             │
-                      │   eggsToCrepes(eggs)                  │
-                      │   crepesToEggs(desiredCrepes)         │
-                      │                                       │
-                      │ EXPORTED:                             │
-                      │   recipeForEggs(eggs, {sweet})        │
-                      │   recipeForCrepeCount(count, options) │
-                      │   checkConsistency(flour, milk)       │
-                      └──────────────────────────────────────┘
+```text
+PizzaScreen
+  ├─ ShapeModeSelector
+  │   ├─ round
+  │   ├─ rectangle
+  │   └─ desired dough weight
+  ├─ RoundInputForm / RectangleInputForm / DoughWeightInputForm
+  ├─ YeastSlider
+  └─ usePizzaCalculator
+      └─ pizzaDough.js
+          ├─ geometry → area → dough → flour
+          ├─ desired total → baker-factor conversion
+          └─ flour → water, salt, olive oil, yeast, total
+              └─ RecipeResultCard
 ```
 
----
+Pizza constants:
 
-## 5. Shared / Common Components
+| Value | Meaning |
+|---|---|
+| `0.554 g/cm²` | Dough density used for geometric modes |
+| `0.607` | Calibrated flour fraction for geometric modes |
+| `60%` | Water relative to flour |
+| `1.6%` | Salt relative to flour |
+| `1.6%` | Olive oil relative to flour |
+| `0.5%–3%` | User-adjustable yeast relative to flour |
 
-All in `src/components/common/` — used by multiple screens.
+For desired dough weight, `recipeFromDoughWeight` divides the requested total by the complete baker factor. After rounding, it adjusts flour by the rounding difference so all displayed ingredients sum exactly to the displayed requested total.
 
-| Component             | Used By                                      | What It Does                                    |
-|-----------------------|----------------------------------------------|-------------------------------------------------|
-| `BackButton.jsx`      | `PizzaScreen`, `CrepeScreen`                 | Styled back nav button, uses `useNavigate()`    |
-| `BlobCard.jsx`        | `RecipeResultCard`, `CrepeResultCard`         | Rounded blob-shaped card with soft shadow       |
-| `Button.jsx`          | *Available but not currently used in screens* | Primary/secondary button variants               |
-| `ImagePlaceholder.jsx`| `FoodCard`, `PizzaScreen`, `CrepeScreen`      | Shows image or a Wheat icon placeholder         |
+## Crepe Batter Flow
 
-### Dependency: Lucide React Icons
-- `BackButton` → `ArrowLeft`
-- `ImagePlaceholder` → `Wheat`
-- `CrepeResultCard` → `Wheat`, `Droplet`, `Egg`, `CookingPot`
-
----
-
-## 6. Data Layer
-
-### `src/data/foods.js`
-Defines the recipe catalog. Each entry has:
-- `id` — unique key
-- `name` — display name
-- `tagline` — short description
-- `route` — React Router path
-- `image` — `null` for now (placeholder ready)
-- `status` — `'active'` or inactive (inactive shows "Coming soon" badge)
-
-Consumed ONLY by `FoodListScreen.jsx` → passed to `FoodCard.jsx`.
-
----
-
-## 7. Config Files — What Each Does
-
-| File                  | Role                                                             |
-|-----------------------|------------------------------------------------------------------|
-| `package.json`        | Project metadata, scripts, dependencies                          |
-| `vite.config.js`      | Vite bundler config — registers `@vitejs/plugin-react`           |
-| `tailwind.config.cjs` | Tailwind theme: custom colors (`cream`, `orange`, `espresso`), fonts (`Fredoka`, `Nunito Sans`), `rounded-blob`, `shadow-soft`, animations (`rise`, `cross-fade`) |
-| `postcss.config.cjs`  | PostCSS pipeline: `tailwindcss` → `autoprefixer`                 |
-| `.oxlintrc.json`      | Linter config: `react/rules-of-hooks` (error), `react/only-export-components` (warn) |
-| `.gitignore`          | Excludes `node_modules`, `dist`, editor configs, logs            |
-
-### CSS Entry: `src/index.css`
-- `@tailwind base/components/utilities` — standard Tailwind directives
-- `@layer base` — body defaults (`bg-cream-50`, `text-espresso-900`, `font-body`), custom focus ring, reduced-motion respect
-- `@layer utilities` — `.tabular-nums` utility class
-
----
-
-## 8. References Directory
-
-`references/` contains **annotated, self-contained copies** of the formula files.  
-These are NOT imported by the app. They exist as learning aids — they include `console.log` examples showing sample outputs.
-
-| Reference File              | Corresponding Source File         | Difference                          |
-|-----------------------------|-----------------------------------|-------------------------------------|
-| `references/pizzaDough.js`  | `src/formulas/pizzaDough.js`      | Has `console.log` examples at bottom (23cm, 30cm, 30×40cm, 500g flour recipes) |
-| `references/crepeRecipe.js` | `src/formulas/crepeRecipe.js`     | Has `console.log` examples + re-exports all internal functions for exploration |
-
----
-
-## 9. Complete Import Dependency Graph
-
-```
-index.html
-  └── src/main.jsx
-        ├── @fontsource/fredoka/500.css
-        ├── @fontsource/fredoka/600.css
-        ├── @fontsource/nunito-sans/400.css
-        ├── @fontsource/nunito-sans/600.css
-        ├── @fontsource/nunito-sans/700.css
-        ├── src/index.css
-        │     └── tailwind.config.cjs (via @tailwind directives)
-        │           └── postcss.config.cjs (build pipeline)
-        └── src/App.jsx
-              ├── react-router-dom
-              ├── src/components/FoodList/FoodListScreen.jsx
-              │     ├── src/data/foods.js
-              │     └── src/components/FoodList/FoodCard.jsx
-              │           └── src/components/common/ImagePlaceholder.jsx
-              │                 └── lucide-react (Wheat)
-              ├── src/components/Pizza/PizzaScreen.jsx
-              │     ├── src/components/common/BackButton.jsx
-              │     │     └── lucide-react (ArrowLeft)
-              │     ├── src/components/common/ImagePlaceholder.jsx
-              │     ├── src/components/Pizza/ShapeModeSelector.jsx
-              │     ├── src/components/Pizza/RoundInputForm.jsx
-              │     ├── src/components/Pizza/RectangleInputForm.jsx
-              │     ├── src/components/Pizza/DoughWeightInputForm.jsx
-              │     ├── src/components/Pizza/YeastSlider.jsx
-              │     ├── src/components/Pizza/RecipeResultCard.jsx
-              │     │     └── src/components/common/BlobCard.jsx
-              │     └── src/hooks/usePizzaCalculator.js
-              │           └── src/formulas/pizzaDough.js
-              └── src/components/Crepe/CrepeScreen.jsx
-                    ├── src/components/common/BackButton.jsx
-                    ├── src/components/common/ImagePlaceholder.jsx
-                    ├── src/components/Crepe/CrepeModeSelector.jsx
-                    ├── src/components/Crepe/EggInputForm.jsx
-                    ├── src/components/Crepe/CrepeCountInputForm.jsx
-                    ├── src/components/Crepe/SweetToggle.jsx
-                    ├── src/components/Crepe/CrepeResultCard.jsx
-                    │     ├── src/components/common/BlobCard.jsx
-                    │     └── lucide-react (Wheat, Droplet, Egg, CookingPot)
-                    └── src/hooks/useCrepeCalculator.js
-                          └── src/formulas/crepeRecipe.js
+```text
+CrepeScreen
+  ├─ CrepeModeSelector: eggs / desired crepes
+  ├─ SweetToggle: savory / sweet
+  ├─ EggInputForm / CrepeCountInputForm
+  └─ useCrepeCalculator
+      └─ crepeRecipe.js
+          ├─ recipeForEggs
+          ├─ recipeForCrepeCount
+          └─ yield and consistency calculations
+              └─ CrepeResultCard
 ```
 
----
+Base quantities per egg are 60 g flour, 180 ml milk, 15 g butter, and 0.5 g salt. Sweet mode adds 5 g sugar and 0.5 g vanilla. Yield is estimated at 4.5 crepes per egg and 60 ml batter per crepe.
 
-## 10. Summary: Architectural Layers
+## Béchamel Sauce Flow
 
+```text
+BechamelScreen
+  ├─ SauceAmountInput
+  └─ useBechamelCalculator
+      └─ bechamelSauce.js
+          └─ recipeForSauceAmount(desiredMl)
+              └─ BechamelResultCard
 ```
-┌─────────────────────────────────────┐
-│  Layer 4: UI Components (src/components/)  │  ← React components, Tailwind styling
-├─────────────────────────────────────┤
-│  Layer 3: State + Calculation Hooks │  ← usePizzaCalculator, useCrepeCalculator
-│            (src/hooks/)             │     React state → pure formula calls
-├─────────────────────────────────────┤
-│  Layer 2: Pure Formula Functions    │  ← Math only, zero dependencies
-│            (src/formulas/)          │     Constants + arithmetic
-├─────────────────────────────────────┤
-│  Layer 1: Data (src/data/)          │  ← Static recipe catalog
-└─────────────────────────────────────┘
 
-External: Config files (.cjs, .json) — build, styling, linting infrastructure
-References: references/ — annotated formula copies for human study (not imported)
+The formula scales linearly from a nominal 1,000 ml finished-sauce batch:
+
+| Ingredient | Base amount |
+|---|---:|
+| Milk | 1,000 ml |
+| Butter | 80 g |
+| Flour | 80 g |
+| Salt | 8 g |
+| Black pepper | 1 g |
+| Nutmeg | 0.5 g |
+
+Ingredient values are rounded to one decimal place. The displayed yield is the rounded desired milliliter amount. Seasonings are intentionally described as adjustable starting points.
+
+## Catalog and Localization
+
+`src/data/foods.js` contains active catalog entries for `pizza`, `crepe`, and `bechamel`. `FoodListScreen` maps them to keyboard-accessible `FoodCard` components.
+
+`I18nProvider` manages English and Persian, persists the language in `localStorage`, and updates the root document `lang` and `dir`. `translations.js` contains all user-facing feature strings. Persian uses Vazirmatn and RTL page direction.
+
+`LanguageToggle` sets its own `dir="ltr"`, keeping EN physically left and FA physically right even when the document is RTL. Its orange selection shape moves using a transform instead of relying on reversed flex order.
+
+## Shared Components
+
+| Component | Consumers | Responsibility |
+|---|---|---|
+| `BackButton.jsx` | All recipe screens | Route navigation |
+| `BlobCard.jsx` | All result cards | Responsive blob card, padding, and shadow |
+| `Button.jsx` | Available shared component | Primary and secondary button styles |
+| `ImagePlaceholder.jsx` | Catalog and recipe screens | Image or Wheat placeholder |
+| `LanguageToggle.jsx` | `App.jsx` | English/Persian selection |
+
+## Responsive and Accessibility Behavior
+
+- Recipe screens use one column below `lg` and input/result columns at `lg` and above.
+- Mobile content reserves top space for the fixed language control.
+- Hero placeholders and card padding shrink on small screens.
+- Pizza modes use a compact two-column mobile grid; desired dough weight spans both columns.
+- A short landscape media query reduces header height and places the image beside its text.
+- Safe-area environment values position the fixed language selector on notched devices.
+- The body prevents accidental horizontal overflow and supports a minimum 320 px layout width.
+- Radio groups expose `role="radiogroup"`, `role="radio"`, and `aria-checked`.
+- Validation errors use `role="alert"`; results use `aria-live="polite"`.
+- Keyboard navigation and focus-visible rings are retained.
+- Reduced-motion preferences suppress transitions and result animations.
+
+## PWA/Standalone Viewport Behavior
+
+`index.html` provides a normal zoomable viewport with `viewport-fit=cover`. At startup, `main.jsx` checks `display-mode: standalone` and the iOS standalone flag. Only in that mode does it add `maximum-scale=1` and `user-scalable=no`.
+
+## Production and Deployment
+
+```text
+npm run deploy
+  ├─ npm run build
+  │   └─ Vite writes dist/ with /recipes/ asset URLs
+  └─ scripts/deploy.mjs
+      └─ uploads dist/ over FTPS to public_html/recipes
+```
+
+The deploy script reads `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD`, and `FTP_WEB_DIR`, with project defaults where configured. `basic-ftp` is a development dependency.
+
+When changing the deployment subdirectory, update both:
+
+1. `base` in `vite.config.js`
+2. `basename` in `src/App.jsx`
+
+The hosting server must also serve `index.html` as the fallback for client-side routes.
+
+## Key Import Tree
+
+```text
+src/main.jsx
+└─ src/App.jsx
+   ├─ i18n/I18nContext.jsx
+   │  └─ i18n/translations.js
+   ├─ components/common/LanguageToggle.jsx
+   ├─ components/FoodList/FoodListScreen.jsx
+   │  └─ data/foods.js
+   ├─ components/Pizza/PizzaScreen.jsx
+   │  ├─ hooks/usePizzaCalculator.js
+   │  │  └─ formulas/pizzaDough.js
+   │  └─ components/Pizza/*
+   ├─ components/Crepe/CrepeScreen.jsx
+   │  ├─ hooks/useCrepeCalculator.js
+   │  │  └─ formulas/crepeRecipe.js
+   │  └─ components/Crepe/*
+   └─ components/Bechamel/BechamelScreen.jsx
+      ├─ hooks/useBechamelCalculator.js
+      │  └─ formulas/bechamelSauce.js
+      └─ components/Bechamel/*
+```
+
+## Current Snapshot
+
+- Active recipes: 3
+- Application routes: 4
+- Formula modules: 3
+- Calculation hooks: 3
+- Languages: English and Persian
+- Backend/API calls: none
+- Test framework: not configured
+- Deployment: FTPS to `/recipes`
+- License: MIT
