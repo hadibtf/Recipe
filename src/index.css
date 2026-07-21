@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream-50 text-espresso-900 font-body;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* RTL support: Persian font */
+  [dir='rtl'] body {
+    font-family: 'Vazirmatn', 'Nunito Sans', sans-serif;
+  }
+
+  [dir='rtl'] .font-display {
+    font-family: 'Vazirmatn', 'Fredoka', sans-serif;
+  }
+
+  /* Custom focus-visible ring — replace, don't remove */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-orange-500 ring-offset-2 ring-offset-cream-50;
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Tabular nums for recipe numbers so digits align */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
