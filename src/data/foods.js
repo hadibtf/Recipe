@@ -15,4 +15,12 @@ export const foods = [
     image: null,
     status: 'active',
   },
+  {
+    id: 'bechamel',
+    name: 'Béchamel Sauce',
+    tagline: 'Smooth, creamy, and perfectly balanced',
+    route: '/bechamel',
+    image: null,
+    status: 'active',
+  },
 ];

@@ -4,13 +4,14 @@ import LanguageToggle from './components/common/LanguageToggle';
 import FoodListScreen from './components/FoodList/FoodListScreen';
 import PizzaScreen from './components/Pizza/PizzaScreen';
 import CrepeScreen from './components/Crepe/CrepeScreen';
+import BechamelScreen from './components/Bechamel/BechamelScreen';
 
 export default function App() {
   return (
     <I18nProvider>
       <BrowserRouter basename="/recipes">
         {/* Language toggle — fixed, always visible */}
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-50">
           <LanguageToggle />
         </div>
 
@@ -19,6 +20,7 @@ export default function App() {
             <Route path="/" element={<FoodListScreen />} />
             <Route path="/pizza" element={<PizzaScreen />} />
             <Route path="/crepe" element={<CrepeScreen />} />
+            <Route path="/bechamel" element={<BechamelScreen />} />
           </Routes>
         </div>
       </BrowserRouter>

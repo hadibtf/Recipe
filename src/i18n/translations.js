@@ -17,6 +17,10 @@ const translations = {
         name: 'Crepe Batter',
         tagline: 'Light, lacy, and endlessly versatile',
       },
+      bechamel: {
+        name: 'Béchamel Sauce',
+        tagline: 'Smooth, creamy, and perfectly balanced',
+      },
     },
     pizza: {
       title: 'Pizza Dough',
@@ -118,6 +122,35 @@ const translations = {
         error: 'Enter a number greater than 0',
       },
     },
+    bechamel: {
+      title: 'Béchamel Sauce',
+      tagline: 'Smooth, creamy, and perfectly balanced',
+      amountInput: {
+        label: 'Desired sauce amount',
+        placeholder: 'e.g. 1000',
+        unit: 'ml',
+        hint: 'Enter the amount of finished sauce you want',
+      },
+      result: {
+        heading: 'Your Recipe',
+        ingredients: {
+          milk: 'Milk',
+          butter: 'Butter',
+          flour: 'Flour',
+          salt: 'Salt',
+          blackPepper: 'Black Pepper',
+          nutmeg: 'Nutmeg',
+        },
+        yield: 'Sauce yield',
+        seasoningTip: 'Seasonings are a starting point — taste and adjust near the end of cooking.',
+        emptyTitle: 'Enter a sauce amount to see your recipe',
+        emptySubtitle: 'Your ingredient breakdown will appear here',
+        ariaLabel: 'Béchamel sauce recipe result',
+      },
+      validation: {
+        error: 'Enter a number greater than 0',
+      },
+    },
   },
 
   fa: {
@@ -137,6 +170,10 @@ const translations = {
       crepe: {
         name: 'خمیر کرپ',
         tagline: 'سبک، توری و همه‌کاره',
+      },
+      bechamel: {
+        name: 'سس بشامل',
+        tagline: 'نرم، خامه‌ای و متعادل',
       },
     },
     pizza: {
@@ -234,6 +271,35 @@ const translations = {
         emptyTitle: 'تعداد تخم‌مرغ یا کرپ رو انتخاب کن تا دستور رو ببینی',
         emptySubtitle: 'جزئیات مواد اولیه اینجا نمایش داده می‌شه',
         ariaLabel: 'نتیجه دستور کرپ',
+      },
+      validation: {
+        error: 'یک عدد بزرگتر از ۰ وارد کن',
+      },
+    },
+    bechamel: {
+      title: 'سس بشامل',
+      tagline: 'نرم، خامه‌ای و متعادل',
+      amountInput: {
+        label: 'مقدار سس دلخواه',
+        placeholder: 'مثال: ۱۰۰۰',
+        unit: 'میلی‌لیتر',
+        hint: 'مقدار سس نهایی مورد نظرت رو وارد کن',
+      },
+      result: {
+        heading: 'دستور تهیه',
+        ingredients: {
+          milk: 'شیر',
+          butter: 'کره',
+          flour: 'آرد',
+          salt: 'نمک',
+          blackPepper: 'فلفل سیاه',
+          nutmeg: 'جوز هندی',
+        },
+        yield: 'مقدار سس',
+        seasoningTip: 'مقدار ادویه‌ها پیشنهادی است؛ در پایان پخت بچش و تنظیم کن.',
+        emptyTitle: 'مقدار سس رو وارد کن تا دستور رو ببینی',
+        emptySubtitle: 'جزئیات مواد اولیه اینجا نمایش داده می‌شه',
+        ariaLabel: 'نتیجه دستور سس بشامل',
       },
       validation: {
         error: 'یک عدد بزرگتر از ۰ وارد کن',

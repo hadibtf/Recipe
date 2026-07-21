@@ -60,18 +60,18 @@ export default function PizzaScreen() {
   }
 
   return (
-    <main className="max-w-5xl mx-auto px-4 py-6 sm:py-10">
+    <main className="recipe-main max-w-5xl mx-auto px-3 pt-20 pb-6 sm:px-4 sm:py-10">
       <div className="mb-6 sm:mb-8">
         <BackButton to="/" label={t('common.back')} />
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-10 lg:items-start">
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-6">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+          <div className="recipe-header flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6">
             <ImagePlaceholder
               src={null}
               alt={t('pizza.title')}
-              className="w-full sm:w-44 h-44 sm:h-44 flex-shrink-0"
+              className="recipe-hero w-full h-32 sm:w-36 sm:h-36 md:w-44 md:h-44 flex-shrink-0"
             />
             <div className="flex flex-col gap-1">
               <h1 className="font-display font-semibold text-3xl sm:text-4xl text-espresso-900">

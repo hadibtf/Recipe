@@ -8,6 +8,8 @@
     margin: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    min-width: 320px;
+    overflow-x: hidden;
   }
 
   /* RTL support: Persian font */
@@ -40,5 +42,21 @@
   /* Tabular nums for recipe numbers so digits align */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {
+  .recipe-main {
+    padding-top: 4rem;
+  }
+
+  .recipe-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .recipe-hero {
+    width: 7rem;
+    height: 7rem;
   }
 }

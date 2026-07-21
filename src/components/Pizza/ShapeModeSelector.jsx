@@ -11,7 +11,7 @@ export default function ShapeModeSelector({ mode, onChange }) {
 
   return (
     <div
-      className="flex flex-wrap gap-2"
+      className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2"
       role="radiogroup"
       aria-label={t('pizza.shapeMode.ariaLabel')}
     >
@@ -25,8 +25,9 @@ export default function ShapeModeSelector({ mode, onChange }) {
             aria-checked={isActive}
             onClick={() => onChange(m.id)}
             className={`
-              px-4 py-2 rounded-full font-body font-semibold text-sm
+              min-w-0 px-3 sm:px-4 py-2 rounded-full font-body font-semibold text-sm
               transition-colors duration-150
+              ${m.id === 'doughWeight' ? 'col-span-2' : ''}
               ${isActive
                 ? 'bg-orange-500 text-white'
                 : 'bg-cream-100 text-espresso-900 hover:bg-orange-500/20'

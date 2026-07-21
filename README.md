@@ -8,6 +8,7 @@
 
 ### Pizza Dough Calculator
 - **Three input modes:** Round pizza (diameter), Rectangle pizza (length × width), or desired total dough weight
+- **Béchamel scaling:** Enter the desired finished sauce amount to calculate milk, roux, and seasonings
 - **Yeast slider** (0.5%–3%) with live caption — slow rise, standard rise, or same-day fast rise
 - **Baker's percentage math** — flour is 100%, water 60%, salt 1.6%, olive oil 1.6%, yeast adjustable
 - **Live recipe result** — flour, water, salt, olive oil, yeast in grams + total dough weight

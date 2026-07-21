@@ -9,6 +9,7 @@
 **Pizza Recipe App** — a single-page React application that calculates ingredient recipes for baking. Two calculators exist:
 - **Pizza Dough** — given a pizza size (round diameter, rectangle dimensions, or desired total dough weight) and yeast percentage, it computes exact grams of flour, water, salt, olive oil, and yeast using baker's percentages.
 - **Crepe Batter** — given a number of eggs (or desired crepe count) and savory/sweet mode, it scales ingredients and estimates yield.
+- **Béchamel Sauce** — given a desired finished sauce amount, it scales milk, butter, flour, salt, pepper, and nutmeg.
 
 The app runs entirely client-side. No API calls, no database, no authentication. Pure frontend.
 
@@ -81,7 +82,7 @@ Every file in the project, its role, and whether you should modify it.
 | File | Role | Key Detail |
 |------|------|------------|
 | `src/main.jsx` | React entry — mounts `<App />` into `#root`, loads fonts & CSS | Do NOT remove font imports — they define the design system |
-| `src/App.jsx` | Router setup — 3 routes (`/`, `/pizza`, `/crepe`) | Add new recipe routes here |
+| `src/App.jsx` | Router setup — 4 routes (`/`, `/pizza`, `/crepe`, `/bechamel`) | Add new recipe routes here |
 | `src/index.css` | Tailwind directives + `@layer base` body styles + custom focus ring + reduced-motion + `.tabular-nums` utility | Only modify base layer, not Tailwind directives |
 
 ### `src/data/` — Static Catalog
@@ -96,6 +97,7 @@ Every file in the project, its role, and whether you should modify it.
 |------|------|
 | `src/formulas/pizzaDough.js` | Pizza dough math: area→dough→flour→ingredients using baker's percentages | ⚠️ Be careful — constants are calibrated |
 | `src/formulas/crepeRecipe.js` | Crepe math: egg-based scaling, crepe count→egg conversion, consistency check | ⚠️ Be careful — ratios are calibrated |
+| `src/formulas/bechamelSauce.js` | Béchamel math: desired sauce amount→scaled ingredients | ⚠️ Be careful — ratios are calibrated |
 
 ### `src/hooks/` — Calculation Hooks (Bridge UI State → Formulas)
 
@@ -103,6 +105,7 @@ Every file in the project, its role, and whether you should modify it.
 |------|------|
 | `src/hooks/usePizzaCalculator.js` | Takes mode + measurements → calls pizza formulas → returns recipe object. Uses `useMemo`. | Pattern to follow for new recipes |
 | `src/hooks/useCrepeCalculator.js` | Takes mode + egg/crepe count + sweet → calls crepe formulas → returns recipe object. Uses `useMemo`. | Pattern to follow for new recipes |
+| `src/hooks/useBechamelCalculator.js` | Takes desired sauce amount → calls Béchamel formula → returns recipe object. Uses `useMemo`. | Pattern to follow for new recipes |
 
 ### `src/components/` — UI Components
 
@@ -225,6 +228,13 @@ User Sees Recipe
 - Input validation is a pure function: `validateInput(rawValue)` → returns `null` (valid) or error string
 - Validation lives in the screen component, passed as `error` prop to input components
 
+#### Béchamel (Sauce Calculator)
+| File | Role |
+|------|------|
+| `src/components/Bechamel/BechamelScreen.jsx` | Parent screen — owns desired amount state and orchestrates the calculator |
+| `src/components/Bechamel/SauceAmountInput.jsx` | Desired finished sauce amount input in milliliters |
+| `src/components/Bechamel/BechamelResultCard.jsx` | Scaled ingredients and sauce yield display |
+
 ---
 
 ## 7. Formula Constants — Do Not Change Lightly
@@ -314,11 +324,11 @@ Follow the exact pattern established by Pizza and Crepe:
 
 ## 11. Current Project Status (Static Snapshot)
 
-- **Active Recipes:** Pizza Dough, Crepe Batter (2 total)
-- **Routes:** `/` (food list), `/pizza`, `/crepe` (3 total)
+- **Active Recipes:** Pizza Dough, Crepe Batter, Béchamel Sauce (3 total)
+- **Routes:** `/` (food list), `/pizza`, `/crepe`, `/bechamel` (4 total)
 - **Common Components:** BackButton, BlobCard, Button, ImagePlaceholder (4 total)
-- **Shared Hooks:** usePizzaCalculator, useCrepeCalculator (2 total)
-- **Formula Modules:** pizzaDough.js, crepeRecipe.js (2 total)
+- **Shared Hooks:** usePizzaCalculator, useCrepeCalculator, useBechamelCalculator (3 total)
+- **Formula Modules:** pizzaDough.js, crepeRecipe.js, bechamelSauce.js (3 total)
 - **Images:** Placeholder only — `food.image` is `null` for all entries (real photos pending)
 - **Testing:** No test framework configured yet
 - **Deployment:** `npm run build` → `dist/` folder, ready for static hosting
