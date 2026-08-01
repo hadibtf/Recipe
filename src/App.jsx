@@ -7,9 +7,11 @@ import CrepeScreen from './components/Crepe/CrepeScreen';
 import BechamelScreen from './components/Bechamel/BechamelScreen';
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL === '/' ? '/' : import.meta.env.BASE_URL.replace(/\/$/, '');
+
   return (
     <I18nProvider>
-      <BrowserRouter basename="/recipes">
+      <BrowserRouter basename={basename}>
         {/* Language toggle — fixed, always visible */}
         <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-50">
           <LanguageToggle />

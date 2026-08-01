@@ -86,16 +86,20 @@ Run:
 npm run deploy
 ```
 
-The deployment script builds the app and uploads `dist/` to `public_html/recipes` using FTPS. It accepts these environment variables:
+The deployment script builds the app and uploads `dist/` to the configured FTPS directory.
+Copy `deploy.env.sample` to `deploy.env`, fill in local values, and keep `deploy.env` out of Git.
+The app reads these values:
 
 ```text
 FTP_SERVER
 FTP_USER
 FTP_PASSWORD
-FTP_WEB_DIR
+FTP_REMOTE_DIR
+VITE_BASE_PATH
 ```
 
-If the application is moved away from `/recipes/`, update both `base` in `vite.config.js` and `basename` in `src/App.jsx`.
+Use `VITE_BASE_PATH=/` for a root subdomain like `https://recipe.hadibtf.ir/`.
+Use `VITE_BASE_PATH=/recipes/` for a subdirectory like `https://hadibtf.ir/recipes/`.
 
 ## Architecture
 

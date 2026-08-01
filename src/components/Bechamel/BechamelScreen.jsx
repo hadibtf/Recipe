@@ -5,6 +5,7 @@ import BackButton from '../common/BackButton';
 import ImagePlaceholder from '../common/ImagePlaceholder';
 import SauceAmountInput from './SauceAmountInput';
 import BechamelResultCard from './BechamelResultCard';
+import { recipeImages } from '../../data/foods';
 
 export default function BechamelScreen() {
   const { t } = useT();
@@ -24,7 +25,7 @@ export default function BechamelScreen() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           <div className="recipe-header flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6">
             <ImagePlaceholder
-              src={null}
+              src={recipeImages.bechamel}
               alt={t('bechamel.title')}
               className="recipe-hero w-full h-32 sm:w-36 sm:h-36 md:w-44 md:h-44 flex-shrink-0"
             />

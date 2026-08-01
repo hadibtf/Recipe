@@ -1,10 +1,16 @@
+export const recipeImages = {
+  pizza: '/imgs/pizza-dough.jpg',
+  crepe: '/imgs/crepe-batter.jpg',
+  bechamel: '/imgs/bechamel.jpg',
+};
+
 export const foods = [
   {
     id: 'pizza',
     name: 'Pizza Dough',
     tagline: 'A soft, golden classic',
     route: '/pizza',
-    image: null,        // placeholder for now, real photo later
+    image: recipeImages.pizza,
     status: 'active',
   },
   {
@@ -12,7 +18,7 @@ export const foods = [
     name: 'Crepe Batter',
     tagline: 'Light, lacy, and endlessly versatile',
     route: '/crepe',
-    image: null,
+    image: recipeImages.crepe,
     status: 'active',
   },
   {
@@ -20,7 +26,7 @@ export const foods = [
     name: 'Béchamel Sauce',
     tagline: 'Smooth, creamy, and perfectly balanced',
     route: '/bechamel',
-    image: null,
+    image: recipeImages.bechamel,
     status: 'active',
   },
 ];

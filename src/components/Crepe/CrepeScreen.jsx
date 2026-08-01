@@ -8,6 +8,7 @@ import CrepeCountInputForm from './CrepeCountInputForm';
 import SweetToggle from './SweetToggle';
 import CrepeResultCard from './CrepeResultCard';
 import { useCrepeCalculator } from '../../hooks/useCrepeCalculator';
+import { recipeImages } from '../../data/foods';
 
 function validateInput(rawValue) {
   if (rawValue === '' || rawValue === null || rawValue === undefined) return null;
@@ -57,7 +58,7 @@ export default function CrepeScreen() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           <div className="recipe-header flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6">
             <ImagePlaceholder
-              src={null}
+              src={recipeImages.crepe}
               alt={t('crepe.title')}
               className="recipe-hero w-full h-32 sm:w-36 sm:h-36 md:w-44 md:h-44 flex-shrink-0"
             />

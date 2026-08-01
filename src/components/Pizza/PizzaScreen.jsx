@@ -9,6 +9,7 @@ import DoughWeightInputForm from './DoughWeightInputForm';
 import YeastSlider from './YeastSlider';
 import RecipeResultCard from './RecipeResultCard';
 import { usePizzaCalculator } from '../../hooks/usePizzaCalculator';
+import { recipeImages } from '../../data/foods';
 
 function validateInput(rawValue) {
   if (rawValue === '' || rawValue === null || rawValue === undefined) return null;
@@ -69,7 +70,7 @@ export default function PizzaScreen() {
         <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
           <div className="recipe-header flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6">
             <ImagePlaceholder
-              src={null}
+              src={recipeImages.pizza}
               alt={t('pizza.title')}
               className="recipe-hero w-full h-32 sm:w-36 sm:h-36 md:w-44 md:h-44 flex-shrink-0"
             />
