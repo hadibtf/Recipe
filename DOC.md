@@ -13,7 +13,7 @@ index.html
       │   └─ disables zoom only while installed/standalone
       └─ renders src/App.jsx
           └─ I18nProvider
-              └─ BrowserRouter basename="/recipes"
+              └─ BrowserRouter basename follows Vite BASE_URL
                   ├─ LanguageToggle
                   └─ Routes
                       ├─ /          → FoodListScreen
@@ -22,16 +22,16 @@ index.html
                       └─ /bechamel  → BechamelScreen
 ```
 
-Vite uses `base: '/recipes/'`, so production JavaScript, CSS, fonts, and favicon URLs resolve beneath the deployed subdirectory.
+Vite's `base` is configured by `VITE_BASE_PATH`. Production uses `/` because `recipe.hadibtf.ir` serves the app from its domain root.
 
 ## Route Map
 
 | Browser URL | React route | Component | Purpose |
 |---|---|---|---|
-| `/recipes/` | `/` | `FoodListScreen.jsx` | Recipe catalog |
-| `/recipes/pizza` | `/pizza` | `PizzaScreen.jsx` | Pizza dough calculator |
-| `/recipes/crepe` | `/crepe` | `CrepeScreen.jsx` | Crepe batter calculator |
-| `/recipes/bechamel` | `/bechamel` | `BechamelScreen.jsx` | Béchamel sauce calculator |
+| `/` | `/` | `FoodListScreen.jsx` | Recipe catalog |
+| `/pizza` | `/pizza` | `PizzaScreen.jsx` | Pizza dough calculator |
+| `/crepe` | `/crepe` | `CrepeScreen.jsx` | Crepe batter calculator |
+| `/bechamel` | `/bechamel` | `BechamelScreen.jsx` | Béchamel sauce calculator |
 
 ## Shared Calculator Pattern
 
@@ -162,10 +162,10 @@ npm run deploy
   ├─ npm run build
   │   └─ Vite writes dist/ with asset URLs from VITE_BASE_PATH
   └─ scripts/deploy.mjs
-      └─ uploads dist/ over FTPS to FTP_REMOTE_DIR
+      └─ synchronizes dist/ over WinSCP FTPS to FTP_REMOTE_DIR
 ```
 
-The deploy script reads `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD`, `FTP_REMOTE_DIR`, and `VITE_BASE_PATH` from `deploy.env` or the current shell environment. `deploy.env` contains real local credentials and must not be committed. `deploy.env.sample` is the safe template for GitHub.
+The deploy script uses WinSCP and reads `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD`, `FTP_REMOTE_DIR`, and `VITE_BASE_PATH` from `deploy.env` or the current shell environment. Production uses the `recipe/` document root and `/` asset base. `deploy.env` contains local credentials and must not be committed; `deploy.env.sample` is the safe template.
 
 When changing the deployment path, update `VITE_BASE_PATH`. Use `/` for a root subdomain and `/recipes/` for a subdirectory deployment.
 
@@ -204,5 +204,5 @@ src/main.jsx
 - Languages: English and Persian
 - Backend/API calls: none
 - Test framework: not configured
-- Deployment: FTPS to `/recipes`
+- Deployment: WinSCP FTPS to `recipe/`
 - License: MIT

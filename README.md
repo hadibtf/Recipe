@@ -44,7 +44,7 @@ A bilingual, mobile-first React application that calculates Pizza Dough, Crepe B
 | Lucide React | Icons | ^1.24.0 |
 | Fredoka, Nunito Sans, Vazirmatn | English and Persian typography | ^5.x |
 | oxlint | Linting | ^1.71.0 |
-| basic-ftp | FTPS deployment | ^6.0.1 |
+| WinSCP | FTPS deployment | Installed locally |
 
 ## Getting Started
 
@@ -69,14 +69,14 @@ npm run deploy   # Build and upload dist/ over FTPS
 
 ## Routes
 
-The production app is hosted below `/recipes`, configured through Vite's `base` and React Router's `basename`.
+The production app is hosted at `https://recipe.hadibtf.ir/`. Vite's `base` and React Router's `basename` follow `VITE_BASE_PATH`.
 
 | URL | Screen |
 |---|---|
-| `/recipes/` | Recipe catalog |
-| `/recipes/pizza` | Pizza Dough calculator |
-| `/recipes/crepe` | Crepe Batter calculator |
-| `/recipes/bechamel` | Béchamel Sauce calculator |
+| `/` | Recipe catalog |
+| `/pizza` | Pizza Dough calculator |
+| `/crepe` | Crepe Batter calculator |
+| `/bechamel` | Béchamel Sauce calculator |
 
 ## Deployment
 
@@ -86,7 +86,7 @@ Run:
 npm run deploy
 ```
 
-The deployment script builds the app and uploads `dist/` to the configured FTPS directory.
+The deployment script builds the app and synchronizes `dist/` to the configured FTPS directory using WinSCP. The production destination is the `recipe/` document root.
 Copy `deploy.env.sample` to `deploy.env`, fill in local values, and keep `deploy.env` out of Git.
 The app reads these values:
 
@@ -100,6 +100,7 @@ VITE_BASE_PATH
 
 Use `VITE_BASE_PATH=/` for a root subdomain like `https://recipe.hadibtf.ir/`.
 Use `VITE_BASE_PATH=/recipes/` for a subdirectory like `https://hadibtf.ir/recipes/`.
+Set `WINSCP_PATH` in `deploy.env` only if `WinSCP.com` is installed in a nonstandard location.
 
 ## Architecture
 

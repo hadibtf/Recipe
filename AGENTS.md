@@ -67,13 +67,13 @@ Every file in the project, its role, and whether you should modify it.
 | `index.html` | HTML entry point — mount target, favicon, and viewport metadata | Rarely |
 | `package.json` | Dependencies & scripts | Yes (add deps) |
 | `package-lock.json` | Lockfile — auto-generated | Never directly |
-| `vite.config.js` | Vite config — React plugin and `/recipes/` deployment base | Yes |
+| `vite.config.js` | Vite config — React plugin and deploy-time `VITE_BASE_PATH` | Yes |
 | `tailwind.config.cjs` | Custom theme tokens (colors, fonts, radii, shadows, animations) | Yes (add design tokens) |
 | `postcss.config.cjs` | PostCSS pipeline (tailwind → autoprefixer) | Rarely |
 | `.oxlintrc.json` | Linter rules (react hooks, export conventions) | Yes (adjust lint rules) |
 | `.gitignore` | Git exclusion rules | Yes |
 | `LICENSE` | MIT license | Only for licensing/ownership changes |
-| `scripts/deploy.mjs` | Builds and uploads `dist/` over FTPS | Deployment configuration only |
+| `scripts/deploy.mjs` | Builds and syncs `dist/` over WinSCP FTPS | Deployment configuration only |
 
 ### `public/` — Static Assets Served As-Is
 
@@ -87,7 +87,7 @@ Every file in the project, its role, and whether you should modify it.
 | File | Role | Key Detail |
 |------|------|------------|
 | `src/main.jsx` | Mounts `<App />`, loads fonts/CSS, and applies standalone-only zoom restrictions | Do NOT remove font imports |
-| `src/App.jsx` | `/recipes` router basename and 4 routes (`/`, `/pizza`, `/crepe`, `/bechamel`) | Add new recipe routes here |
+| `src/App.jsx` | Router basename follows Vite `BASE_URL`; recipe routes | Add new recipe routes here |
 | `src/index.css` | Tailwind layers, RTL fonts, focus/reduced-motion rules, and responsive landscape styles | Do not remove Tailwind directives |
 
 ### `src/i18n/` — Localization
@@ -331,7 +331,7 @@ Follow the exact pattern established by Pizza, Crepe, and Béchamel:
 - ❌ Don't skip accessibility attributes — `role`, `aria-*`, `tabIndex`, keyboard handlers are required
 - ❌ Don't remove `useMemo` from hooks — it prevents infinite re-render loops
 - ❌ Don't use class components — this project uses functional components exclusively
-- ❌ Don't remove the `/recipes/` Vite base or `/recipes` router basename unless the deployment location also changes
+- ❌ Keep `VITE_BASE_PATH` aligned with the deployment location; production uses `/` at `recipe.hadibtf.ir`
 - ❌ Don't disable zoom in normal browser mode — the restriction is intentionally standalone/PWA-only
 
 ---
@@ -364,6 +364,6 @@ Follow the exact pattern established by Pizza, Crepe, and Béchamel:
 - **Languages:** English and Persian with RTL support
 - **Responsive behavior:** Mobile-first, desktop two-column recipes, short-landscape optimization, and safe-area positioning
 - **PWA behavior:** Zoom disabled only in standalone mode
-- **Deployment:** `npm run deploy` builds and uploads over FTPS to `public_html/recipes`
-- **Production base:** `/recipes/`
+- **Deployment:** `npm run deploy` builds and syncs over WinSCP FTPS to `recipe/`
+- **Production base:** `/` at `recipe.hadibtf.ir`
 - **License:** MIT

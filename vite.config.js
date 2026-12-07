@@ -13,7 +13,7 @@ if (fs.existsSync(DEPLOY_ENV_PATH)) {
 }
 
 function normalizeBase(base) {
-  if (!base) return '/recipes/'
+  if (!base) return '/'
   const trimmed = base.trim()
   if (trimmed === '/') return '/'
   return trimmed.endsWith('/') ? trimmed : `${trimmed}/`
