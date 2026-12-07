@@ -12,15 +12,6 @@
     overflow-x: hidden;
   }
 
-  /* RTL support: Persian font */
-  [dir='rtl'] body {
-    font-family: 'Vazirmatn', 'Nunito Sans', sans-serif;
-  }
-
-  [dir='rtl'] .font-display {
-    font-family: 'Vazirmatn', 'Fredoka', sans-serif;
-  }
-
   /* Custom focus-visible ring — replace, don't remove */
   *:focus-visible {
     @apply outline-none ring-2 ring-orange-500 ring-offset-2 ring-offset-cream-50;
@@ -43,6 +34,17 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* RTL support: keep Persian typography above Tailwind font utilities. */
+html[dir='rtl'] body,
+html[dir='rtl'] .font-body,
+html[dir='rtl'] .font-display,
+html[dir='rtl'] button,
+html[dir='rtl'] input,
+html[dir='rtl'] select,
+html[dir='rtl'] textarea {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito Sans', sans-serif;
 }
 
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 900px) {

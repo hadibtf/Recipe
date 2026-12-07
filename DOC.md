@@ -160,17 +160,14 @@ Ingredient values are rounded to one decimal place. The displayed yield is the r
 ```text
 npm run deploy
   ├─ npm run build
-  │   └─ Vite writes dist/ with /recipes/ asset URLs
+  │   └─ Vite writes dist/ with asset URLs from VITE_BASE_PATH
   └─ scripts/deploy.mjs
-      └─ uploads dist/ over FTPS to public_html/recipes
+      └─ uploads dist/ over FTPS to FTP_REMOTE_DIR
 ```
 
-The deploy script reads `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD`, and `FTP_WEB_DIR`, with project defaults where configured. `basic-ftp` is a development dependency.
+The deploy script reads `FTP_SERVER`, `FTP_USER`, `FTP_PASSWORD`, `FTP_REMOTE_DIR`, and `VITE_BASE_PATH` from `deploy.env` or the current shell environment. `deploy.env` contains real local credentials and must not be committed. `deploy.env.sample` is the safe template for GitHub.
 
-When changing the deployment subdirectory, update both:
-
-1. `base` in `vite.config.js`
-2. `basename` in `src/App.jsx`
+When changing the deployment path, update `VITE_BASE_PATH`. Use `/` for a root subdomain and `/recipes/` for a subdirectory deployment.
 
 The hosting server must also serve `index.html` as the fallback for client-side routes.
 
