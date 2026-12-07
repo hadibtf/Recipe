@@ -1,7 +1,11 @@
+import estamboliImage from '../assets/estamboli.webp';
+
+const baseUrl = import.meta.env.BASE_URL;
+
 export const recipeImages = {
-  pizza: '/imgs/pizza-dough.jpg',
-  crepe: '/imgs/crepe-batter.jpg',
-  bechamel: '/imgs/bechamel.jpg',
+  pizza: `${baseUrl}imgs/pizza-dough.jpg`,
+  crepe: `${baseUrl}imgs/crepe-batter.jpg`,
+  bechamel: `${baseUrl}imgs/bechamel.jpg`,
 };
 
 export const foods = [
@@ -27,6 +31,14 @@ export const foods = [
     tagline: 'Smooth, creamy, and perfectly balanced',
     route: '/bechamel',
     image: recipeImages.bechamel,
+    status: 'active',
+  },
+  {
+    id: 'estamboli',
+    name: 'Estamboli with Tuna',
+    tagline: 'Golden potato rice with tomato and tuna',
+    route: '/estamboli',
+    image: estamboliImage,
     status: 'active',
   },
 ];
