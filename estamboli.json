@@ -1,0 +1,187 @@
+{
+  "id": "estamboli-tuna",
+  "name": "استانبولی تن ماهی",
+  "category": "غذای اصلی",
+  "baseServings": 1,
+  "preparationTimeMinutes": 30,
+  "cookingTimeMinutes": 45,
+  "estimatedCookedWeightGrams": 257.5,
+  "ingredients": [
+    {
+      "id": "rice",
+      "name": "برنج",
+      "amount": 65,
+      "unit": "g",
+      "group": "rice"
+    },
+    {
+      "id": "potato",
+      "name": "سیب‌زمینی",
+      "amount": 65,
+      "unit": "g",
+      "group": "rice"
+    },
+    {
+      "id": "water",
+      "name": "آب",
+      "amount": 97.5,
+      "unit": "ml",
+      "group": "rice"
+    },
+    {
+      "id": "tuna",
+      "name": "تن ماهی",
+      "amount": 23.4,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "onion",
+      "name": "پیاز",
+      "amount": 26,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "rice_oil",
+      "name": "روغن مایع",
+      "amount": 3.25,
+      "unit": "g",
+      "group": "rice"
+    },
+    {
+      "id": "tuna_oil",
+      "name": "روغن مایع",
+      "amount": 2.275,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "tomato_paste",
+      "name": "رب گوجه‌فرنگی",
+      "amount": 2.6,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "lemon_juice",
+      "name": "آبلیمو",
+      "amount": 1.625,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "rice_turmeric",
+      "name": "زردچوبه",
+      "amount": 0.26,
+      "unit": "g",
+      "group": "rice"
+    },
+    {
+      "id": "tuna_turmeric",
+      "name": "زردچوبه",
+      "amount": 0.13,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "black_pepper",
+      "name": "فلفل سیاه",
+      "amount": 0.195,
+      "unit": "g",
+      "group": "tuna"
+    },
+    {
+      "id": "salt",
+      "name": "نمک",
+      "amount": 0.975,
+      "unit": "g",
+      "group": "rice"
+    }
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "title": "آماده‌سازی برنج",
+      "instruction": "برنج را بشویید و ۳۰ دقیقه خیس کنید، سپس آب آن را خالی کنید.",
+      "ingredients": [
+        "rice"
+      ],
+      "durationMinutes": 30
+    },
+    {
+      "order": 2,
+      "title": "آماده‌سازی سیب‌زمینی",
+      "instruction": "سیب‌زمینی را پوست گرفته و به مکعب‌های ۱.۵ سانتی‌متری خرد کنید.",
+      "ingredients": [
+        "potato"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "پخت کته",
+      "instruction": "برنج، سیب‌زمینی، آب، روغن، نمک و زردچوبه را داخل قابلمه ریخته و روی حرارت متوسط قرار دهید تا آب تقریباً کشیده شود.",
+      "ingredients": [
+        "rice",
+        "potato",
+        "water",
+        "rice_oil",
+        "salt",
+        "rice_turmeric"
+      ],
+      "heat": "medium"
+    },
+    {
+      "order": 4,
+      "title": "دم کشیدن کته",
+      "instruction": "در قابلمه را با دم‌کنی ببندید و روی حرارت ملایم دم کنید.",
+      "durationMinutes": 40,
+      "heat": "low"
+    },
+    {
+      "order": 5,
+      "title": "آماده‌سازی تن ماهی",
+      "instruction": "قوطی تن ماهی را قبل از باز کردن طبق دستور درج‌شده روی بسته‌بندی حرارت دهید.",
+      "ingredients": [
+        "tuna"
+      ],
+      "durationMinutes": 20
+    },
+    {
+      "order": 6,
+      "title": "سرخ کردن پیاز",
+      "instruction": "پیاز را خرد کرده و با روغن روی حرارت متوسط سرخ کنید تا طلایی شود.",
+      "ingredients": [
+        "onion",
+        "tuna_oil"
+      ],
+      "heat": "medium"
+    },
+    {
+      "order": 7,
+      "title": "اضافه کردن رب و ادویه",
+      "instruction": "رب گوجه‌فرنگی، زردچوبه و فلفل سیاه را به پیاز اضافه کرده و تفت دهید.",
+      "ingredients": [
+        "tomato_paste",
+        "tuna_turmeric",
+        "black_pepper"
+      ],
+      "durationMinutes": 3
+    },
+    {
+      "order": 8,
+      "title": "اضافه کردن تن ماهی",
+      "instruction": "تن ماهی و آبلیمو را اضافه کرده، مخلوط کنید و کمی تفت دهید.",
+      "ingredients": [
+        "tuna",
+        "lemon_juice"
+      ],
+      "durationMinutes": 5
+    },
+    {
+      "order": 9,
+      "title": "سرو غذا",
+      "instruction": "کته سیب‌زمینی را همراه با مخلوط تن ماهی و پیاز سرو کنید."
+    }
+  ]
+}

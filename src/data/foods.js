@@ -1,3 +1,5 @@
+import estamboliImage from '../assets/estamboli.webp';
+
 export const foods = [
   {
     id: 'pizza',
@@ -21,6 +23,14 @@ export const foods = [
     tagline: 'Smooth, creamy, and perfectly balanced',
     route: '/bechamel',
     image: null,
+    status: 'active',
+  },
+  {
+    id: 'estamboli',
+    name: 'Estamboli with Tuna',
+    tagline: 'Golden potato rice with tomato and tuna',
+    route: '/estamboli',
+    image: estamboliImage,
     status: 'active',
   },
 ];

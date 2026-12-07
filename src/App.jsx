@@ -5,6 +5,7 @@ import FoodListScreen from './components/FoodList/FoodListScreen';
 import PizzaScreen from './components/Pizza/PizzaScreen';
 import CrepeScreen from './components/Crepe/CrepeScreen';
 import BechamelScreen from './components/Bechamel/BechamelScreen';
+import EstamboliScreen from './components/Estamboli/EstamboliScreen';
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
             <Route path="/pizza" element={<PizzaScreen />} />
             <Route path="/crepe" element={<CrepeScreen />} />
             <Route path="/bechamel" element={<BechamelScreen />} />
+            <Route path="/estamboli" element={<EstamboliScreen />} />
           </Routes>
         </div>
       </BrowserRouter>

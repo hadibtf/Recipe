@@ -1,3 +1,5 @@
+import estamboliTranslations from './estamboliTranslations';
+
 const translations = {
   en: {
     common: {
@@ -21,7 +23,9 @@ const translations = {
         name: 'Béchamel Sauce',
         tagline: 'Smooth, creamy, and perfectly balanced',
       },
+      estamboli: estamboliTranslations.en.catalog,
     },
+    estamboli: estamboliTranslations.en,
     pizza: {
       title: 'Pizza Dough',
       tagline: 'A soft, golden classic',
@@ -175,7 +179,9 @@ const translations = {
         name: 'سس بشامل',
         tagline: 'نرم، خامه‌ای و متعادل',
       },
+      estamboli: estamboliTranslations.fa.catalog,
     },
+    estamboli: estamboliTranslations.fa,
     pizza: {
       title: 'خمیر پیتزا',
       tagline: 'یک کلاسیک نرم و طلایی',

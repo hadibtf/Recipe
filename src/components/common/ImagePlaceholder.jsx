@@ -3,11 +3,9 @@ import { Wheat } from 'lucide-react';
 export default function ImagePlaceholder({ src, alt = '', className = '' }) {
   if (src) {
     return (
-      <img
-        src={src}
-        alt={alt}
-        className={`rounded-blob object-cover w-full h-full ${className}`}
-      />
+      <div className={`rounded-blob overflow-hidden ${className}`}>
+        <img src={src} alt={alt} className="block h-full w-full object-cover" />
+      </div>
     );
   }
 
